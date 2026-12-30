@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d1015">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="我的首頁">
+<link rel="icon" href="data:,">
+<title>我的首頁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1015; --panel:#171c24; --panel2:#1e2530; --line:#2a3342;
+    --text:#f2f5f9; --muted:#9aa7b8; --faint:#6b7889;
+    --blue:#3b82f6; --red:#ef4444; --amber:#f5b921; --green:#22c55e;
+    --teal:#14b8a6; --violet:#8b7cf6; --pink:#ec6aa5; --orange:#f97316;
+    --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 18px 56px}
+
+  /* ---------- header ---------- */
+  header{padding:10px 2px 26px}
+  .date-line{color:var(--muted);font-size:15px;font-weight:500;letter-spacing:.04em}
+  h1{
+    font-family:"LXGW WenKai TC","Noto Sans TC",serif;
+    font-size:clamp(38px,9vw,56px);line-height:1.15;margin:6px 0 4px;font-weight:700;
+  }
+  h1 .name{color:var(--amber)}
+  .clock-row{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:8px}
+  .clock{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .clock .sec{color:var(--faint);font-size:19px;font-weight:700}
+  .hint{color:var(--faint);font-size:14px}
+
+  /* ---------- sections ---------- */
+  section{margin-top:30px}
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 14px}
+  h2{font-size:19px;font-weight:900;margin:0;letter-spacing:.02em}
+  .sec-note{color:var(--faint);font-size:13px}
+
+  /* ---------- Komga hero tile ---------- */
+  .komga{
+    position:relative;overflow:hidden;border-radius:24px;
+    background:linear-gradient(120deg,#123a75 0%,#0f2c5c 55%,#16283f 100%);
+    border:1px solid #2b4a7d;padding:22px 20px 20px;
+  }
+  .komga::after{
+    content:"";position:absolute;right:-46px;top:-46px;width:190px;height:190px;border-radius:50%;
+    background:radial-gradient(circle,#f5b92133 0 42%,transparent 43%);
+    box-shadow:0 0 0 26px #ef44441f,0 0 0 58px #3b82f61a;pointer-events:none;
+  }
+  .komga-top{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+  .komga-badge{
+    flex:0 0 auto;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;
+    background:#f5b921;color:#7c1d12;font-size:34px;font-weight:900;
+    box-shadow:inset 0 0 0 3px #ef4444;transform:rotate(-4deg);
+  }
+  .komga h3{margin:0;font-size:26px;font-weight:900}
+  .komga p{margin:3px 0 0;color:#b9cbe4;font-size:14px;line-height:1.5}
+  .komga-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;position:relative;z-index:1}
+  .komga-actions a,.komga-actions button{
+    display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:16px;min-height:64px;
+    background:#ffffff14;border:1px solid #ffffff2e;transition:background .15s,transform .1s;
+  }
+  .komga-actions a:active,.komga-actions button:active{transform:scale(.98);background:#ffffff24}
+  .komga-actions .where{font-size:17px;font-weight:900}
+  .komga-actions button{text-align:left;font:inherit}
+  .komga-actions .addr{font-size:12px;color:#a9bedb;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+  /* ---------- tile grid ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tile{
+    position:relative;display:flex;flex-direction:column;gap:10px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 16px 16px;min-height:132px;text-align:left;width:100%;
+    transition:background .15s,transform .1s,border-color .15s;
+  }
+  .tile:active{transform:scale(.98);background:var(--panel2)}
+  @media(hover:hover){.tile:hover{background:var(--panel2);border-color:#3a4659}}
+  .tile .icon{
+    width:52px;height:52px;border-radius:15px;display:grid;place-items:center;flex:0 0 auto;
+  }
+  .tile .icon svg{width:28px;height:28px}
+  .tile .t-name{font-size:18px;font-weight:900;line-height:1.3}
+  .tile .t-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-top:-4px}
+  .tile .arrow{position:absolute;top:14px;right:14px;color:var(--faint);font-size:15px;font-weight:700}
+  .i-nas{background:#0f3d3a;color:#2dd4bf}
+  .i-drive{background:#173a2a;color:#4ade80}
+  .i-spotify{background:#12351f;color:#1ed760}
+  .i-youtube{background:#3d1717;color:#ff5c5c}
+  .i-stock{background:#3a2a10;color:#f5b921}
+  .i-cloud{background:#1c2c4d;color:#6aa6ff}
+  .i-novel{background:#2e2452;color:#b3a6ff}
+  .muse-tag{
+    align-self:flex-start;font-size:11.5px;font-weight:700;color:var(--muted);
+    border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin-top:auto;
+  }
+
+  /* ---------- custom links ---------- */
+  .head-actions{display:flex;gap:8px}
+  .pill-btn{
+    min-height:40px;padding:8px 16px;border-radius:999px;font-size:14.5px;font-weight:700;
+    background:var(--panel2);border:1px solid var(--line);transition:background .15s;
+  }
+  .pill-btn:active{background:#283242}
+  .pill-btn.primary{background:var(--amber);border-color:var(--amber);color:#231a02}
+  .pill-btn[aria-pressed="true"]{background:#3d2c10;border-color:#7a5a17;color:#f5c95c}
+
+  .add-form{
+    display:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px 16px;margin-bottom:14px;
+  }
+  .add-form.open{display:block}
+  .add-form label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin:0 0 6px}
+  .add-form input{
+    width:100%;min-height:50px;border-radius:13px;border:1px solid var(--line);
+    background:#10141b;color:var(--text);padding:12px 14px;font-size:16px;font-family:inherit;
+    margin-bottom:14px;outline:none;
+  }
+  .add-form input:focus{border-color:var(--amber)}
+  .form-row{display:flex;gap:10px;align-items:center}
+  .form-row .pill-btn{min-height:48px;padding:10px 22px;font-size:15.5px}
+  .form-err{color:#ff8a8a;font-size:13.5px;margin:0 0 12px;display:none}
+  .form-note{color:var(--faint);font-size:12.5px;margin:12px 0 0}
+
+  .empty{
+    border:1.5px dashed var(--line);border-radius:var(--radius);padding:26px 18px;
+    text-align:center;color:var(--muted);font-size:14.5px;line-height:1.7;
+  }
+  .custom-tile .icon{font-size:24px;font-weight:900;color:#0d1015}
+  .del-btn{
+    position:absolute;top:8px;right:8px;width:40px;height:40px;min-height:40px;border-radius:50%;
+    background:#3d1717;color:#ff8a8a;font-size:19px;font-weight:900;display:none;place-items:center;z-index:2;
+  }
+  body.editing .del-btn{display:grid}
+  body.editing .custom-tile .arrow{display:none}
+
+  footer{margin-top:44px;text-align:center;color:var(--faint);font-size:12.5px;line-height:1.8}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:50;
+    background:#232c3a;border:1px solid #3a4659;color:var(--text);
+    padding:13px 20px;border-radius:14px;font-size:15px;font-weight:700;
+    box-shadow:0 12px 32px #0009;transition:opacity .2s,transform .2s;max-width:calc(100vw - 40px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media(min-width:640px){
+    .grid{grid-template-columns:repeat(4,1fr)}
+    .grid.muse{grid-template-columns:repeat(3,1fr)}
+    .wrap{padding-top:44px}
+  }
+  @media(max-width:380px){
+    .komga-actions{grid-template-columns:1fr}
+    .tile{min-height:124px;padding:16px 14px 14px}
+    .tile .t-name{font-size:16.5px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{transition:none!important;scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="date-line" id="dateLine">—</div>
+    <h1><span id="greeting">你好</span>，<span class="name">Hsu</span></h1>
+    <div class="clock-row">
+      <div class="clock"><span id="clockMain">--:--</span><span class="sec" id="clockSec"></span></div>
+      <div class="hint" id="dayHint"></div>
+    </div>
+  </header>
+
+  <!-- 常用服務 -->
+  <section aria-label="常用服務">
+    <div class="sec-head"><h2>常用服務</h2><span class="sec-note">點一下就開</span></div>
+
+    <div class="komga">
+      <div class="komga-top">
+        <div class="komga-badge" aria-hidden="true">K</div>
+        <div>
+          <h3>Komga 漫畫</h3>
+          <p>NAS 上的漫畫書庫 · 位址只存在這台裝置</p>
+        </div>
+      </div>
+      <div class="komga-actions">
+        <button type="button" class="private-link" data-key="komga-home" data-label="Komga 在家位址" data-example="http://192.168.x.x:32768">
+          <span class="where">在家開啟</span>
+          <span class="addr">第一次點會請你輸入位址</span>
+        </button>
+        <button type="button" class="private-link" data-key="komga-away" data-label="Komga 在外（Tailscale）位址" data-example="http://100.x.x.x:32768">
+          <span class="where">在外開啟</span>
+          <span class="addr">Tailscale · 第一次點會請你輸入</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <button type="button" class="tile private-link" data-key="nas" data-label="NAS 位址" data-example="https://你的NAS名稱.你的tailnet.ts.net">
+        <span class="arrow" aria-hidden="true">↗</span>
+        <span class="icon i-nas" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><circle cx="7" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span class="t-name">NAS</span>
+        <span class="t-desc">家裡的 Synology · 第一次點會請你輸入位址</span>
+      </button>
+
+      <a class="tile" href="https://drive.google.com" target="_blank" rel="noopener">
+        <span class="arrow" aria-hidden="true">↗</span>
+        <span class="icon i-drive" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M8.5 4h7L21 14.5H15.5z"/><path d="M8.5 4L3 14.5l3 5.5h12l3-5.5"/><path d="M3 14.5h18"/></svg>
+        </span>
+        <span class="t-name">Google Drive</span>
+        <span class="t-desc">雲端檔案</span>
+      </a>
+
+      <a class="tile" href="https://open.spotify.com" target="_blank" rel="noopener">
+        <span class="arrow" aria-hidden="true">↗</span>
+        <span class="icon i-spotify" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 10.2c2.7-.8 5.5-.6 8 .7M8.3 13c2.2-.6 4.4-.4 6.4.6M8.6 15.6c1.7-.5 3.4-.3 5 .5"/></svg>
+        </span>
+        <span class="t-name">Spotify</span>
+        <span class="t-desc">聽音樂</span>
+      </a>
+
+      <a class="tile" href="https://www.youtube.com" target="_blank" rel="noopener">
+        <span class="arrow" aria-hidden="true">↗</span>
+        <span class="icon i-youtube" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="M10.2 9.3v5.4L15 12z" fill="currentColor" stroke="none"/></svg>
+        </span>
+        <span class="t-name">YouTube</span>
+        <span class="t-desc">看影片</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Muse 功能 -->
+  <section aria-label="Muse 功能">
+    <div class="sec-head"><h2>我的 Muse 功能</h2><span class="sec-note">在 Muse 裡開啟</span></div>
+    <div class="grid muse">
+      <button type="button" class="tile muse-tile" data-name="台股選股小幫手">
+        <span class="icon i-stock" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3.5 3L19 7"/><path d="M15.5 7H19v3.5"/></svg>
+        </span>
+        <span class="t-name">台股選股小幫手</span>
+        <span class="t-desc">自選股、選股篩選、配息行事曆</span>
+        <span class="muse-tag">在 Muse 裡開啟</span>
+      </button>
+
+      <button type="button" class="tile muse-tile" data-name="我的雲端硬碟">
+        <span class="icon i-cloud" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a4.25 4.25 0 0 0 .9-8.4A6 6 0 0 0 6.6 8.6 4.75 4.75 0 0 0 7 18.5z"/></svg>
+        </span>
+        <span class="t-name">我的雲端硬碟</span>
+        <span class="t-desc">Muse 硬碟、Google Drive、NAS 一起看</span>
+        <span class="muse-tag">在 Muse 裡開啟</span>
+      </button>
+
+      <button type="button" class="tile muse-tile" data-name="PWA 小說閱讀">
+        <span class="icon i-novel" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5 8 4.4 4.5 4.6v13.9c3.5-.2 5.8.4 7.5 1.9 1.7-1.5 4-2.1 7.5-1.9V4.6C16 4.4 13.7 5 12 6.5z"/><path d="M12 6.5v13.9"/></svg>
+        </span>
+        <span class="t-name">PWA 小說閱讀</span>
+        <span class="t-desc">書架、追書、書籤</span>
+        <span class="muse-tag">在 Muse 裡開啟</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 我的連結 -->
+  <section aria-label="我的連結">
+    <div class="sec-head">
+      <h2>我的連結</h2>
+      <div class="head-actions">
+        <button type="button" class="pill-btn" id="editBtn" aria-pressed="false" hidden>編輯</button>
+        <button type="button" class="pill-btn primary" id="addBtn">＋ 新增連結</button>
+      </div>
+    </div>
+
+    <form class="add-form" id="addForm" novalidate>
+      <label for="linkName">名稱</label>
+      <input id="linkName" type="text" placeholder="例如：巴哈姆特" autocomplete="off" maxlength="30">
+      <label for="linkUrl">網址</label>
+      <input id="linkUrl" type="url" inputmode="url" placeholder="例如：gamer.com.tw" autocomplete="off">
+      <p class="form-err" id="formErr" role="alert"></p>
+      <div class="form-row">
+        <button type="submit" class="pill-btn primary">加入首頁</button>
+        <button type="button" class="pill-btn" id="cancelBtn">取消</button>
+      </div>
+      <p class="form-note">自訂連結存在這台裝置的瀏覽器裡，換裝置不會跟著走。</p>
+    </form>
+
+    <div class="grid" id="customGrid"></div>
+    <div class="empty" id="customEmpty">
+      還沒有自訂連結。<br>點「＋ 新增連結」，把常用的網站放進來。
+    </div>
+  </section>
+
+  <footer>在家看漫畫用左邊，在外先開 Tailscale 用右邊。<br><button type="button" id="resetPrivate" style="color:var(--faint);text-decoration:underline;font-size:12.5px;min-height:32px">重設私人位址（Komga／NAS）</button></footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- clock & greeting ---------- */
+  var dateLine=document.getElementById("dateLine"),
+      greeting=document.getElementById("greeting"),
+      clockMain=document.getElementById("clockMain"),
+      clockSec=document.getElementById("clockSec"),
+      dayHint=document.getElementById("dayHint");
+
+  function pad(n){return (n<10?"0":"")+n;}
+  function tick(){
+    var now=new Date(), h=now.getHours();
+    dateLine.textContent=now.toLocaleDateString("zh-TW",{year:"numeric",month:"long",day:"numeric",weekday:"long"});
+    greeting.textContent = h<5 ? "夜深了" : h<11 ? "早安" : h<14 ? "午安" : h<18 ? "下午好" : h<23 ? "晚安" : "夜深了";
+    clockMain.textContent=pad(h)+":"+pad(now.getMinutes());
+    clockSec.textContent=":"+pad(now.getSeconds());
+    var day=now.getDay();
+    dayHint.textContent = (day===0||day===6) ? "週末愉快" :
+      (h>=9 && h<13) || (h===13 && now.getMinutes()<=30) ? "台股盤中 · 9:00–13:30" : "";
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ---------- toast ---------- */
+  var toast=document.getElementById("toast"), toastTimer=null;
+  function showToast(msg){
+    toast.textContent=msg; toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove("show");},2600);
+  }
+
+  /* ---------- Muse tiles ---------- */
+  var museTiles=document.querySelectorAll(".muse-tile");
+  for(var i=0;i<museTiles.length;i++){
+    museTiles[i].addEventListener("click",function(){
+      showToast("「"+this.getAttribute("data-name")+"」請在 Muse 裡開啟");
+    });
+  }
+
+
+  /* ---------- private links (addresses stay on this device) ---------- */
+  var PKEY="wo-de-shou-ye-private-links-v1";
+  function loadPrivate(){try{return JSON.parse(localStorage.getItem(PKEY)||"{}");}catch(e){return {};}}
+  function savePrivate(o){try{localStorage.setItem(PKEY,JSON.stringify(o));}catch(e){}}
+  document.querySelectorAll(".private-link").forEach(function(el){
+    el.addEventListener("click",function(){
+      var key=el.getAttribute("data-key"), label=el.getAttribute("data-label"),
+          example=el.getAttribute("data-example"), store=loadPrivate();
+      if(!store[key]){
+        var input=window.prompt("輸入"+label+"\n（只存在這台裝置，不會上傳）", example);
+        if(!input) return;
+        input=input.trim();
+        if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(input)) input="http://"+input;
+        try{ new URL(input); }catch(e){ showToast("這個位址看起來不對，請再檢查一次"); return; }
+        store[key]=input; savePrivate(store);
+        showToast("已存好，下次點一下就開");
+      }
+      window.open(store[key],"_blank","noopener");
+    });
+  });
+  var resetBtn=document.getElementById("resetPrivate");
+  if(resetBtn) resetBtn.addEventListener("click",function(){
+    try{localStorage.removeItem(PKEY);}catch(e){}
+    showToast("私人位址已清除，下次點會重新輸入");
+  });
+
+  /* ---------- custom links (localStorage) ---------- */
+  var KEY="wo-de-shou-ye-links-v1";
+  var grid=document.getElementById("customGrid"),
+      empty=document.getElementById("customEmpty"),
+      editBtn=document.getElementById("editBtn"),
+      addBtn=document.getElementById("addBtn"),
+      form=document.getElementById("addForm"),
+      nameInput=document.getElementById("linkName"),
+      urlInput=document.getElementById("linkUrl"),
+      formErr=document.getElementById("formErr"),
+      cancelBtn=document.getElementById("cancelBtn");
+
+  var palette=["#f5b921","#6aa6ff","#4ade80","#ec6aa5","#2dd4bf","#f97316","#b3a6ff","#ff8a8a"];
+
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      var arr=raw?JSON.parse(raw):[];
+      return Array.isArray(arr)?arr.filter(function(x){return x&&x.name&&x.url;}):[];
+    }catch(e){return [];}
+  }
+  function save(list){
+    try{localStorage.setItem(KEY,JSON.stringify(list));}catch(e){}
+  }
+  function colorFor(name){
+    var sum=0; for(var j=0;j<name.length;j++) sum+=name.charCodeAt(j);
+    return palette[sum%palette.length];
+  }
+  function hostOf(url){
+    try{return new URL(url).hostname;}catch(e){return url;}
+  }
+
+  var links=load();
+
+  function render(){
+    grid.innerHTML="";
+    empty.style.display=links.length?"none":"block";
+    grid.style.display=links.length?"grid":"none";
+    editBtn.hidden=!links.length;
+    if(!links.length){document.body.classList.remove("editing");editBtn.setAttribute("aria-pressed","false");editBtn.textContent="編輯";}
+
+    links.forEach(function(link,idx){
+      var a=document.createElement("a");
+      a.className="tile custom-tile";
+      a.href=link.url; a.target="_blank"; a.rel="noopener";
+
+      var arrow=document.createElement("span");
+      arrow.className="arrow"; arrow.setAttribute("aria-hidden","true"); arrow.textContent="↗";
+
+      var icon=document.createElement("span");
+      icon.className="icon"; icon.setAttribute("aria-hidden","true");
+      icon.style.background=colorFor(link.name);
+      icon.textContent=(link.name.trim().charAt(0)||"?").toUpperCase();
+
+      var name=document.createElement("span");
+      name.className="t-name"; name.textContent=link.name;
+
+      var desc=document.createElement("span");
+      desc.className="t-desc"; desc.textContent=hostOf(link.url);
+
+      var del=document.createElement("button");
+      del.type="button"; del.className="del-btn"; del.textContent="×";
+      del.setAttribute("aria-label","刪除連結 "+link.name);
+      del.addEventListener("click",function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        var removed=links.splice(idx,1)[0];
+        save(links); render();
+        showToast("已刪除「"+removed.name+"」");
+      });
+
+      a.appendChild(arrow); a.appendChild(icon); a.appendChild(name); a.appendChild(desc); a.appendChild(del);
+      a.addEventListener("click",function(ev){
+        if(document.body.classList.contains("editing")) ev.preventDefault();
+      });
+      grid.appendChild(a);
+    });
+  }
+  render();
+
+  /* ---------- add / edit ---------- */
+  function openForm(){
+    form.classList.add("open"); formErr.style.display="none";
+    nameInput.focus();
+  }
+  function closeForm(){
+    form.classList.remove("open");
+    nameInput.value=""; urlInput.value=""; formErr.style.display="none";
+  }
+  addBtn.addEventListener("click",function(){
+    form.classList.contains("open")?closeForm():openForm();
+  });
+  cancelBtn.addEventListener("click",closeForm);
+
+  editBtn.addEventListener("click",function(){
+    var on=document.body.classList.toggle("editing");
+    editBtn.setAttribute("aria-pressed",on?"true":"false");
+    editBtn.textContent=on?"完成":"編輯";
+    if(on) showToast("點右上角 × 刪除連結");
+  });
+
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();
+    var name=nameInput.value.trim();
+    var url=urlInput.value.trim();
+    function fail(msg){formErr.textContent=msg;formErr.style.display="block";}
+    if(!name){fail("請先填名稱。");nameInput.focus();return;}
+    if(!url){fail("請先填網址。");urlInput.focus();return;}
+    if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(url)) url="https://"+url;
+    var parsed;
+    try{parsed=new URL(url);}catch(e){fail("這個網址看起來不對，請再檢查一次。");urlInput.focus();return;}
+    if(parsed.protocol!=="http:"&&parsed.protocol!=="https:"){
+      fail("只能加入 http 或 https 的網址。");urlInput.focus();return;
+    }
+    if(!parsed.hostname||parsed.hostname.indexOf(".")===-1&&parsed.hostname!=="localhost"){
+      fail("這個網址看起來不對，請再檢查一次。");urlInput.focus();return;
+    }
+    links.push({name:name,url:parsed.href});
+    save(links); render(); closeForm();
+    showToast("已加入「"+name+"」");
+  });
+})();
+</script>
+</body>
+</html>
