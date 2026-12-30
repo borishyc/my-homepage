@@ -252,33 +252,33 @@
 
   <!-- Muse 功能 -->
   <section aria-label="Muse 功能">
-    <div class="sec-head"><h2>我的 Muse 功能</h2><span class="sec-note">在 Muse 裡開啟</span></div>
+    <div class="sec-head"><h2>我的功能</h2><span class="sec-note">點一下可替換</span></div>
     <div class="grid muse">
-      <button type="button" class="tile muse-tile" data-name="台股選股小幫手">
+      <button type="button" class="tile muse-tile" data-name="台股選股小幫手" data-slot="0">
         <span class="icon i-stock" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3.5 3L19 7"/><path d="M15.5 7H19v3.5"/></svg>
         </span>
         <span class="t-name">台股選股小幫手</span>
         <span class="t-desc">自選股、選股篩選、配息行事曆</span>
-        <span class="muse-tag">在 Muse 裡開啟</span>
+        <span class="muse-tag">點一下可替換</span>
       </button>
 
-      <button type="button" class="tile muse-tile" data-name="我的雲端硬碟">
+      <button type="button" class="tile muse-tile" data-name="我的雲端硬碟" data-slot="1">
         <span class="icon i-cloud" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a4.25 4.25 0 0 0 .9-8.4A6 6 0 0 0 6.6 8.6 4.75 4.75 0 0 0 7 18.5z"/></svg>
         </span>
         <span class="t-name">我的雲端硬碟</span>
         <span class="t-desc">Muse 硬碟、Google Drive、NAS 一起看</span>
-        <span class="muse-tag">在 Muse 裡開啟</span>
+        <span class="muse-tag">點一下可替換</span>
       </button>
 
-      <button type="button" class="tile muse-tile" data-name="PWA 小說閱讀">
+      <button type="button" class="tile muse-tile" data-name="PWA 小說閱讀" data-slot="2">
         <span class="icon i-novel" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5 8 4.4 4.5 4.6v13.9c3.5-.2 5.8.4 7.5 1.9 1.7-1.5 4-2.1 7.5-1.9V4.6C16 4.4 13.7 5 12 6.5z"/><path d="M12 6.5v13.9"/></svg>
         </span>
         <span class="t-name">PWA 小說閱讀</span>
         <span class="t-desc">書架、追書、書籤</span>
-        <span class="muse-tag">在 Muse 裡開啟</span>
+        <span class="muse-tag">點一下可替換</span>
       </button>
     </div>
   </section>
@@ -350,12 +350,20 @@
   }
 
   /* ---------- Muse tiles ---------- */
-  var museTiles=document.querySelectorAll(".muse-tile");
-  for(var i=0;i<museTiles.length;i++){
-    museTiles[i].addEventListener("click",function(){
-      showToast("「"+this.getAttribute("data-name")+"」請在 Muse 裡開啟");
+  var SKEY="wo-de-shou-ye-slots-v1";
+  function loadSlots(){try{return JSON.parse(localStorage.getItem(SKEY)||"{}");}catch(e){return {};}}
+  document.querySelectorAll(".muse-tile").forEach(function(el){
+    var slot=el.getAttribute("data-slot"), saved=loadSlots()[slot];
+    if(saved){el.querySelector(".t-name").textContent=saved.name;el.querySelector(".t-desc").textContent=saved.url;el.querySelector(".muse-tag").textContent="開啟";}
+    el.addEventListener("click",function(){
+      var cur=loadSlots()[slot];
+      if(cur && !confirm("開啟「"+cur.name+"」？取消可替換")){ } else if(cur){location.href=cur.url;return;}
+      var name=prompt("替換成什麼？輸入名稱（例如：巴哈姆特）",cur?cur.name:""); if(!name)return;
+      var url=prompt("輸入網址或 App 連結（例如：gamer.com.tw）",cur?cur.url:""); if(!url)return;
+      if(!/^[a-z]+:/i.test(url))url="https://"+url;
+      var o=loadSlots(); o[slot]={name:name,url:url}; localStorage.setItem(SKEY,JSON.stringify(o)); location.reload();
     });
-  }
+  });
 
 
   /* ---------- private links (addresses stay on this device) ---------- */
