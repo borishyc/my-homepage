@@ -250,39 +250,6 @@
     </div>
   </section>
 
-  <!-- Muse 功能 -->
-  <section aria-label="Muse 功能">
-    <div class="sec-head"><h2>我的 Muse 功能</h2><span class="sec-note">在 Muse 裡開啟</span></div>
-    <div class="grid muse">
-      <button type="button" class="tile muse-tile" data-name="台股選股小幫手">
-        <span class="icon i-stock" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7 15l4-5 3.5 3L19 7"/><path d="M15.5 7H19v3.5"/></svg>
-        </span>
-        <span class="t-name">台股選股小幫手</span>
-        <span class="t-desc">自選股、選股篩選、配息行事曆</span>
-        <span class="muse-tag">在 Muse 裡開啟</span>
-      </button>
-
-      <button type="button" class="tile muse-tile" data-name="我的雲端硬碟">
-        <span class="icon i-cloud" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a4.25 4.25 0 0 0 .9-8.4A6 6 0 0 0 6.6 8.6 4.75 4.75 0 0 0 7 18.5z"/></svg>
-        </span>
-        <span class="t-name">我的雲端硬碟</span>
-        <span class="t-desc">Muse 硬碟、Google Drive、NAS 一起看</span>
-        <span class="muse-tag">在 Muse 裡開啟</span>
-      </button>
-
-      <button type="button" class="tile muse-tile" data-name="PWA 小說閱讀">
-        <span class="icon i-novel" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5 8 4.4 4.5 4.6v13.9c3.5-.2 5.8.4 7.5 1.9 1.7-1.5 4-2.1 7.5-1.9V4.6C16 4.4 13.7 5 12 6.5z"/><path d="M12 6.5v13.9"/></svg>
-        </span>
-        <span class="t-name">PWA 小說閱讀</span>
-        <span class="t-desc">書架、追書、書籤</span>
-        <span class="muse-tag">在 Muse 裡開啟</span>
-      </button>
-    </div>
-  </section>
-
   <!-- 我的連結 -->
   <section aria-label="我的連結">
     <div class="sec-head">
@@ -350,9 +317,6 @@
   }
 
   /* ---------- Muse tiles ---------- */
-  document.querySelectorAll(".muse-tile").forEach(function(el){
-    el.addEventListener("click",function(){showToast("「"+this.getAttribute("data-name")+"」請在 Muse 裡開啟");});
-  });
 
   /* ---------- private links (addresses stay on this device) ---------- */
   var PKEY="wo-de-shou-ye-private-links-v1";
