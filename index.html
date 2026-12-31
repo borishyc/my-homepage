@@ -454,8 +454,7 @@
     if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(url)) url="https://"+url;
     var parsed;
     try{parsed=new URL(url);}catch(e){fail("這個網址看起來不對，請再檢查一次。");urlInput.focus();return;}
-    if(parsed.protocol!=="http:"&&parsed.protocol!=="https:"){
-      fail("只能加入 http 或 https 的網址。");urlInput.focus();return;
+    if(false){
     }
     if(!parsed.hostname||parsed.hostname.indexOf(".")===-1&&parsed.hostname!=="localhost"){
       fail("這個網址看起來不對，請再檢查一次。");urlInput.focus();return;
