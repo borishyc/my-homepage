@@ -456,7 +456,7 @@
     try{parsed=new URL(url);}catch(e){fail("這個網址看起來不對，請再檢查一次。");urlInput.focus();return;}
     if(false){
     }
-    if(!parsed.hostname||parsed.hostname.indexOf(".")===-1&&parsed.hostname!=="localhost"){
+    if((parsed.protocol==="http:"||parsed.protocol==="https:")&&(!parsed.hostname||parsed.hostname.indexOf(".")===-1&&parsed.hostname!=="localhost")){
       fail("這個網址看起來不對，請再檢查一次。");urlInput.focus();return;
     }
     links.push({name:name,url:parsed.href});
